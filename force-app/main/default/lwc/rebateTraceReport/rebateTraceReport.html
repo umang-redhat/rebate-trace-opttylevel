@@ -1,0 +1,194 @@
+<template>
+    <lightning-card title={label.title} icon-name="standard:product">
+        <div slot="actions">
+            <lightning-button-icon
+                icon-name="utility:refresh"
+                alternative-text="Refresh"
+                title="Refresh"
+                onclick={handleRefresh}
+                disabled={isLoading}
+            ></lightning-button-icon>
+        </div>
+        <div class="slds-p-horizontal_medium slds-p-bottom_medium">
+            <template if:false={hasRecordId}>
+                <div class="slds-text-color_error slds-text-body_regular">
+                    Add this component to a Rebate Program Member record page so a member Id is available.
+                </div>
+            </template>
+
+            <template if:true={isLoading}>
+                <lightning-spinner alternative-text={label.loading} size="small"></lightning-spinner>
+                <p class="slds-text-body_small slds-m-top_x-small">{label.loading}</p>
+            </template>
+
+            <template if:true={error}>
+                <div class="slds-text-color_error slds-text-body_regular">
+                    {errorMessage}
+                </div>
+            </template>
+
+            <template if:true={showEmpty}>
+                <div class="slds-text-body_regular slds-text-color_weak">{label.empty}</div>
+            </template>
+
+            <template if:true={hasPayoutSections}>
+                <div class="trace-table-scroll">
+                    <table
+                        class="slds-table slds-table_cell-buffer slds-table_bordered slds-table_col-bordered trace-table"
+                    >
+                        <thead>
+                            <tr class="slds-line-height_reset">
+                                <th class="trace-col-num" scope="col">
+                                    <div class="slds-truncate" title={label.colRow}>{label.colRow}</div>
+                                </th>
+                                <th scope="col">
+                                    <div class="slds-truncate" title={label.colMember}>{label.colMember}</div>
+                                </th>
+                                <th scope="col">
+                                    <div class="slds-truncate" title={label.colMemberPayout}>{label.colMemberPayout}</div>
+                                </th>
+                                <th scope="col">
+                                    <div class="slds-truncate" title={label.colTypePayout}>{label.colTypePayout}</div>
+                                </th>
+                                <th scope="col">
+                                    <div class="slds-truncate" title={label.colPayoutSrc}>{label.colPayoutSrc}</div>
+                                </th>
+                                <th class="trace-col-amount" scope="col">
+                                    <div class="slds-truncate" title={label.calculatedRebate}>{label.calculatedRebate}</div>
+                                </th>
+                                <th scope="col">
+                                    <div class="slds-truncate" title={label.colAggregate}>{label.colAggregate}</div>
+                                </th>
+                                <th scope="col">
+                                    <div class="slds-truncate" title={label.colTransactionJournal}>
+                                        {label.colTransactionJournal}
+                                    </div>
+                                </th>
+                                <th scope="col">
+                                    <div class="slds-truncate" title={label.opportunity}>{label.opportunity}</div>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template for:each={flatTableRows} for:item="block">
+                                <tr key={block.key} lwc:if={block.isSection} class="trace-section-row">
+                                    <td colspan="9" class="section-heading-cell">
+                                        <div class="slds-grid slds-grid_vertical-align-end">
+                                            <div class="slds-col slds-grow">
+                                                <span class="slds-text-title_caps slds-text-color_weak slds-m-right_x-small">
+                                                    {block.section.headingPrefix}
+                                                </span>
+                                                <template if:true={block.section.primaryUrl}>
+                                                    <lightning-formatted-url
+                                                        value={block.section.primaryUrl}
+                                                        label={block.section.primaryName}
+                                                        target="_blank"
+                                                    ></lightning-formatted-url>
+                                                </template>
+                                                <template if:false={block.section.primaryUrl}>
+                                                    <span class="slds-text-body_regular">{block.section.primaryName}</span>
+                                                </template>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr key={block.key} lwc:else class="slds-hint-parent">
+                                    <td class="trace-col-num">
+                                        <div class="slds-truncate">{block.row.rowNum}</div>
+                                    </td>
+                                    <td>
+                                        <template if:true={block.row.memberUrl}>
+                                            <lightning-formatted-url
+                                                value={block.row.memberUrl}
+                                                label={block.row.memberName}
+                                                target="_blank"
+                                            ></lightning-formatted-url>
+                                        </template>
+                                        <template if:false={block.row.memberUrl}>
+                                            <span>{block.row.memberName}</span>
+                                        </template>
+                                    </td>
+                                    <td>
+                                        <template if:true={block.row.memberPayoutUrl}>
+                                            <lightning-formatted-url
+                                                value={block.row.memberPayoutUrl}
+                                                label={block.row.memberPayoutName}
+                                                target="_blank"
+                                            ></lightning-formatted-url>
+                                        </template>
+                                        <template if:false={block.row.memberPayoutUrl}>
+                                            <span>{block.row.memberPayoutName}</span>
+                                        </template>
+                                    </td>
+                                    <td>
+                                        <template if:true={block.row.typePayoutUrl}>
+                                            <lightning-formatted-url
+                                                value={block.row.typePayoutUrl}
+                                                label={block.row.typePayoutName}
+                                                target="_blank"
+                                            ></lightning-formatted-url>
+                                        </template>
+                                        <template if:false={block.row.typePayoutUrl}>
+                                            <span>{block.row.typePayoutName}</span>
+                                        </template>
+                                    </td>
+                                    <td>
+                                        <template if:true={block.row.payoutSrcUrl}>
+                                            <lightning-formatted-url
+                                                value={block.row.payoutSrcUrl}
+                                                label={block.row.payoutSrcName}
+                                                target="_blank"
+                                            ></lightning-formatted-url>
+                                        </template>
+                                        <template if:false={block.row.payoutSrcUrl}>
+                                            <span>{block.row.payoutSrcName}</span>
+                                        </template>
+                                    </td>
+                                    <td class="trace-col-amount">
+                                        <span class="amount-cell">{block.row.rebateAmountDisplay}</span>
+                                    </td>
+                                    <td>
+                                        <template if:true={block.row.aggregateUrl}>
+                                            <lightning-formatted-url
+                                                value={block.row.aggregateUrl}
+                                                label={block.row.aggregateName}
+                                                target="_blank"
+                                            ></lightning-formatted-url>
+                                        </template>
+                                        <template if:false={block.row.aggregateUrl}>
+                                            <span>{block.row.aggregateName}</span>
+                                        </template>
+                                    </td>
+                                    <td>
+                                        <template if:true={block.row.transactionJournalUrl}>
+                                            <lightning-formatted-url
+                                                value={block.row.transactionJournalUrl}
+                                                label={block.row.transactionJournalName}
+                                                target="_blank"
+                                            ></lightning-formatted-url>
+                                        </template>
+                                        <template if:false={block.row.transactionJournalUrl}>
+                                            <span>{block.row.transactionJournalName}</span>
+                                        </template>
+                                    </td>
+                                    <td>
+                                        <template if:true={block.row.opportunityUrl}>
+                                            <lightning-formatted-url
+                                                value={block.row.opportunityUrl}
+                                                label={block.row.opportunityName}
+                                                target="_blank"
+                                            ></lightning-formatted-url>
+                                        </template>
+                                        <template if:false={block.row.opportunityUrl}>
+                                            <span>{block.row.opportunityName}</span>
+                                        </template>
+                                    </td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
+            </template>
+        </div>
+    </lightning-card>
+</template>

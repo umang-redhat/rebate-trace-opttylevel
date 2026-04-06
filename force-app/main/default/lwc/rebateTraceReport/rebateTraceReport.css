@@ -1,0 +1,29 @@
+.trace-section-row .section-heading-cell {
+    background-color: #f3f3f3;
+    border-bottom: 1px solid #c9c9c9;
+    padding-top: var(--lwc-spacingSmall, 0.75rem);
+    padding-bottom: var(--lwc-spacingSmall, 0.75rem);
+}
+
+.trace-table-scroll {
+    overflow-x: auto;
+    max-width: 100%;
+    -webkit-overflow-scrolling: touch;
+}
+
+.trace-table {
+    min-width: 72rem;
+}
+
+.trace-col-num {
+    width: 3rem;
+}
+
+.trace-col-amount {
+    white-space: nowrap;
+}
+
+.amount-cell {
+    font-weight: 600;
+    color: #0176d3;
+}

@@ -1,0 +1,12 @@
+# Salesforce local / auth (do not publish)
+.sf/
+.sfdx/
+
+# OS / editor
+.DS_Store
+*.swp
+.idea/
+.vscode/
+
+# Node (if used later)
+node_modules/

@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomLabels xmlns="http://soap.sforce.com/2006/04/metadata">
+    <labels>
+        <fullName>RebateTrace_Title</fullName>
+        <categories>Rebate Trace</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Card title aligned with Salesforce rebate payout help</shortDescription>
+        <value>Program member payout trace</value>
+    </labels>
+    <labels>
+        <fullName>RebateTrace_Section_MemberPayout</fullName>
+        <categories>Rebate Trace</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Section heading prefix for member payout group</shortDescription>
+        <value>Rebate program member payout</value>
+    </labels>
+    <labels>
+        <fullName>RebateTrace_Section_MemberOnly</fullName>
+        <categories>Rebate Trace</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Section when no payout rows exist</shortDescription>
+        <value>Program member</value>
+    </labels>
+    <labels>
+        <fullName>RebateTrace_Loading</fullName>
+        <categories>Rebate Trace</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Loading message</shortDescription>
+        <value>Loading trace…</value>
+    </labels>
+    <labels>
+        <fullName>RebateTrace_Empty</fullName>
+        <categories>Rebate Trace</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>No member record</shortDescription>
+        <value>No trace rows returned. Confirm this member has payouts and payout sources.</value>
+    </labels>
+    <labels>
+        <fullName>RebateTrace_CalculatedRebate</fullName>
+        <categories>Rebate Trace</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Label for calculated rebate column</shortDescription>
+        <value>Calculated rebate (for transaction journal)</value>
+    </labels>
+    <labels>
+        <fullName>RebateTrace_Opportunity</fullName>
+        <categories>Rebate Trace</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Opportunity column</shortDescription>
+        <value>Opportunity</value>
+    </labels>
+    <labels>
+        <fullName>RebateTrace_Step_OtherAggregate</fullName>
+        <categories>Rebate Trace</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Non-RMPA aggregate identifier</shortDescription>
+        <value>Aggregate source (not product aggregate)</value>
+    </labels>
+    <labels>
+        <fullName>RebateTrace_Error_MemberRequired</fullName>
+        <categories>Rebate Trace</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Validation: missing id</shortDescription>
+        <value>A Rebate Program Member Id is required.</value>
+    </labels>
+    <labels>
+        <fullName>RebateTrace_Error_InvalidMember</fullName>
+        <categories>Rebate Trace</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Validation: wrong object</shortDescription>
+        <value>Open this on a Rebate Program Member record.</value>
+    </labels>
+    <labels>
+        <fullName>RebateTrace_Col_Row</fullName>
+        <categories>Rebate Trace</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Table row number column</shortDescription>
+        <value>#</value>
+    </labels>
+    <labels>
+        <fullName>RebateTrace_Col_RebateProgramMember</fullName>
+        <categories>Rebate Trace</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Column: rebate program member</shortDescription>
+        <value>Rebate program member</value>
+    </labels>
+    <labels>
+        <fullName>RebateTrace_Col_RebateProgramMemberPayout</fullName>
+        <categories>Rebate Trace</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Column: member payout</shortDescription>
+        <value>Member payout</value>
+    </labels>
+    <labels>
+        <fullName>RebateTrace_Col_ProgramRebateTypePayout</fullName>
+        <categories>Rebate Trace</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Column: program rebate type payout</shortDescription>
+        <value>Program rebate type payout</value>
+    </labels>
+    <labels>
+        <fullName>RebateTrace_Col_ProgramRebateTypPayoutSrc</fullName>
+        <categories>Rebate Trace</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Column: payout source</shortDescription>
+        <value>Payout source</value>
+    </labels>
+    <labels>
+        <fullName>RebateTrace_Col_RebateMemberProductAggregate</fullName>
+        <categories>Rebate Trace</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Column: product aggregate</shortDescription>
+        <value>Member product aggregate</value>
+    </labels>
+    <labels>
+        <fullName>RebateTrace_Col_TransactionJournal</fullName>
+        <categories>Rebate Trace</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Column: transaction journal</shortDescription>
+        <value>Transaction journal</value>
+    </labels>
+    <labels>
+        <fullName>RebateTrace_EmptyCell</fullName>
+        <categories>Rebate Trace</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Placeholder for empty table cell</shortDescription>
+        <value>—</value>
+    </labels>
+</CustomLabels>
