@@ -4,12 +4,35 @@
  * TransactionJournal.Associated_Opportunities__c matches Opportunity.Opportunity_Number__c).
  */
 public with sharing class RebateTraceController {
+    private static final String RMPA_FIELD_REBATE_ATTRIBUTES = 'Rebate_Attributes__c';
     private static final String REBATE_MEMBER_AGGREGATE_ITEM_OBJECT = 'RebateMemberAggregateItem';
     private static final String TJ_ASSOCIATED_OPPORTUNITIES = 'Associated_Opportunities__c';
     private static final String OPP_OPPORTUNITY_NUMBER = 'Opportunity_Number__c';
 
     @AuraEnabled(cacheable=true)
     public static List<RebateTraceTypes.TracePath> traceFromRebateProgramMember(Id rebateProgramMemberId) {
+        return traceFromRebateProgramMemberInternal(rebateProgramMemberId, null);
+    }
+
+    /**
+     * Same trace as {@link #traceFromRebateProgramMember}, but only member payouts for the given payout period
+     * are included (for program-period workbench filters).
+     */
+    @AuraEnabled(cacheable=true)
+    public static List<RebateTraceTypes.TracePath> traceFromRebateProgramMemberForPeriod(
+        Id rebateProgramMemberId,
+        Id rebateProgramPayoutPeriodId
+    ) {
+        if (rebateProgramPayoutPeriodId == null) {
+            throw new AuraHandledException(Label.RebateTrace_Error_PeriodRequired);
+        }
+        return traceFromRebateProgramMemberInternal(rebateProgramMemberId, rebateProgramPayoutPeriodId);
+    }
+
+    private static List<RebateTraceTypes.TracePath> traceFromRebateProgramMemberInternal(
+        Id rebateProgramMemberId,
+        Id rebateProgramPayoutPeriodId
+    ) {
         if (rebateProgramMemberId == null) {
             throw new AuraHandledException(Label.RebateTrace_Error_MemberRequired);
         }
@@ -30,14 +53,27 @@ public with sharing class RebateTraceController {
         }
         RebateProgramMember member = members[0];
 
-        List<RebateProgramMemberPayout> memberPayouts = [
-            SELECT Id, Name, MemberId
-            FROM RebateProgramMemberPayout
-            WHERE MemberId = :rebateProgramMemberId
-            WITH USER_MODE
-        ];
+        List<RebateProgramMemberPayout> memberPayouts;
+        if (rebateProgramPayoutPeriodId == null) {
+            memberPayouts = [
+                SELECT Id, Name, MemberId
+                FROM RebateProgramMemberPayout
+                WHERE MemberId = :rebateProgramMemberId
+                WITH USER_MODE
+            ];
+        } else {
+            memberPayouts = [
+                SELECT Id, Name, MemberId
+                FROM RebateProgramMemberPayout
+                WHERE MemberId = :rebateProgramMemberId AND PeriodId = :rebateProgramPayoutPeriodId
+                WITH USER_MODE
+            ];
+        }
         if (memberPayouts.isEmpty()) {
-            return singleMemberOnlyPaths(member, schema);
+            if (rebateProgramPayoutPeriodId == null) {
+                return singleMemberOnlyPaths(member, schema);
+            }
+            return new List<RebateTraceTypes.TracePath>();
         }
 
         Map<Id, RebateProgramMemberPayout> payoutById = new Map<Id, RebateProgramMemberPayout>(memberPayouts);
@@ -74,16 +110,7 @@ public with sharing class RebateTraceController {
             }
         }
 
-        Map<Id, RebateMemberProductAggregate> aggregateById = aggregateIds.isEmpty()
-            ? new Map<Id, RebateMemberProductAggregate>()
-            : new Map<Id, RebateMemberProductAggregate>(
-                  [
-                      SELECT Id, Name, TransactionJournalId
-                      FROM RebateMemberProductAggregate
-                      WHERE Id IN :aggregateIds
-                      WITH USER_MODE
-                  ]
-              );
+        Map<Id, RebateMemberProductAggregate> aggregateById = loadRebateMemberProductAggregates(aggregateIds);
 
         Set<Id> journalIds = new Set<Id>();
         for (RebateMemberProductAggregate agg : aggregateById.values()) {
@@ -195,6 +222,7 @@ public with sharing class RebateTraceController {
             RebateTraceTypes.TracePath path = new RebateTraceTypes.TracePath();
             path.pathIndex = pathIndex;
             path.calculatedRebateAmount = src.RebateAmount;
+            path.payoutSourceId = src.Id;
             List<RebateTraceTypes.TraceStep> steps = new List<RebateTraceTypes.TraceStep>();
             path.steps = steps;
 
@@ -239,6 +267,7 @@ public with sharing class RebateTraceController {
             }
 
             if (aggregate != null) {
+                path.rebateAggregateAttributes = readRebateAggregateAttributes(aggregate);
                 steps.add(
                     step(
                         5,
@@ -560,6 +589,32 @@ public with sharing class RebateTraceController {
             return false;
         }
         return fieldMap.get(key).getDescribe().isAccessible();
+    }
+
+    private static Map<Id, RebateMemberProductAggregate> loadRebateMemberProductAggregates(Set<Id> aggregateIds) {
+        if (aggregateIds == null || aggregateIds.isEmpty()) {
+            return new Map<Id, RebateMemberProductAggregate>();
+        }
+        List<String> fields = new List<String>{ 'Id', 'Name', 'TransactionJournalId' };
+        if (isFieldAccessible(RebateMemberProductAggregate.SObjectType, RMPA_FIELD_REBATE_ATTRIBUTES)) {
+            fields.add(RMPA_FIELD_REBATE_ATTRIBUTES);
+        }
+        String soql =
+            'SELECT ' +
+            String.join(fields, ', ') +
+            ' FROM RebateMemberProductAggregate WHERE Id IN :aggregateIds WITH USER_MODE';
+        return new Map<Id, RebateMemberProductAggregate>((List<RebateMemberProductAggregate>) Database.query(soql));
+    }
+
+    private static String readRebateAggregateAttributes(RebateMemberProductAggregate aggregate) {
+        if (aggregate == null || !isFieldAccessible(RebateMemberProductAggregate.SObjectType, RMPA_FIELD_REBATE_ATTRIBUTES)) {
+            return null;
+        }
+        Object raw = aggregate.get(RMPA_FIELD_REBATE_ATTRIBUTES);
+        if (raw == null) {
+            return null;
+        }
+        return String.valueOf(raw);
     }
 
     private static List<RebateTraceTypes.TracePath> singleMemberOnlyPaths(

@@ -13,6 +13,7 @@ import COL_MEMBER_PAYOUT from '@salesforce/label/c.RebateTrace_Col_RebateProgram
 import COL_TYPE_PAYOUT from '@salesforce/label/c.RebateTrace_Col_ProgramRebateTypePayout';
 import COL_PAYOUT_SRC from '@salesforce/label/c.RebateTrace_Col_ProgramRebateTypPayoutSrc';
 import COL_AGG from '@salesforce/label/c.RebateTrace_Col_RebateMemberProductAggregate';
+import COL_REBATE_ATTRS from '@salesforce/label/c.RebateTrace_Col_RebateAttributes';
 import COL_TJ from '@salesforce/label/c.RebateTrace_Col_TransactionJournal';
 import EMPTY_CELL from '@salesforce/label/c.RebateTrace_EmptyCell';
 import SECTION_MEMBER_PAYOUT from '@salesforce/label/c.RebateTrace_Section_MemberPayout';
@@ -36,6 +37,7 @@ export default class RebateTraceReport extends LightningElement {
         colTypePayout: COL_TYPE_PAYOUT,
         colPayoutSrc: COL_PAYOUT_SRC,
         colAggregate: COL_AGG,
+        colRebateAttributes: COL_REBATE_ATTRS,
         colTransactionJournal: COL_TJ
     };
 
@@ -125,6 +127,17 @@ function formatCurrency(value) {
     return CURRENCY_FORMATTER.format(value);
 }
 
+function rebateAttributesCell(path, productAggStep, dash) {
+    if (!productAggStep) {
+        return dash;
+    }
+    const v = path.rebateAggregateAttributes;
+    if (v == null || String(v).trim() === '') {
+        return dash;
+    }
+    return String(v);
+}
+
 function cellName(step, dash) {
     if (!step) {
         return dash;
@@ -164,6 +177,7 @@ function rowFromPath(path) {
         rebateAmountDisplay: formatCurrency(path.calculatedRebateAmount),
         aggregateName: cellName(aggregateStep, dash),
         aggregateUrl: lexUrl(aggregateStep?.recordId, aggregateStep?.objectApiName),
+        rebateAttributesDisplay: rebateAttributesCell(path, productAgg, dash),
         transactionJournalName: cellName(transactionJournal, dash),
         transactionJournalUrl: lexUrl(transactionJournal?.recordId, 'TransactionJournal'),
         opportunityName: path.opportunityName || path.opportunityId || dash,

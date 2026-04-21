@@ -49,6 +49,81 @@ private class RebateTraceControllerTest {
     }
 
     @IsTest
+    static void trace_forPeriod_nullPeriod_throws() {
+        RebateProgram program = new RebateProgram(
+            Name = 'Period Null Program',
+            Status = 'Draft',
+            Frequency = 'Monthly',
+            StartDate = Date.today(),
+            EndDate = Date.today().addMonths(6)
+        );
+        insert program;
+
+        RebateProgramMember member = new RebateProgramMember(Name = 'Period Null Member', RebateProgramId = program.Id);
+        insert member;
+
+        Boolean threw = false;
+        try {
+            RebateTraceController.traceFromRebateProgramMemberForPeriod(member.Id, null);
+        } catch (AuraHandledException e) {
+            threw = true;
+        }
+        System.assert(threw, 'Expected validation when payout period is null');
+    }
+
+    @IsTest
+    static void trace_forPeriod_otherPeriod_returnsEmpty() {
+        Date startDate = Date.today();
+        Date endDate = startDate.addMonths(1);
+
+        RebateProgram program = new RebateProgram(
+            Name = 'Period Scope Program',
+            Status = 'Draft',
+            Frequency = 'Monthly',
+            StartDate = startDate,
+            EndDate = endDate.addMonths(6)
+        );
+        insert program;
+
+        RebateProgramPayoutPeriod periodA = new RebateProgramPayoutPeriod(
+            Name = 'Period A',
+            RebateProgramId = program.Id,
+            StartDate = startDate,
+            EndDate = endDate,
+            TransactionGracePeriodDate = endDate,
+            PayoutCalculationDate = endDate,
+            Status = 'Active'
+        );
+        RebateProgramPayoutPeriod periodB = new RebateProgramPayoutPeriod(
+            Name = 'Period B',
+            RebateProgramId = program.Id,
+            StartDate = endDate.addDays(1),
+            EndDate = endDate.addMonths(1),
+            TransactionGracePeriodDate = endDate.addMonths(1),
+            PayoutCalculationDate = endDate.addMonths(1),
+            Status = 'Active'
+        );
+        insert new List<RebateProgramPayoutPeriod>{ periodA, periodB };
+
+        RebateProgramMember member = new RebateProgramMember(Name = 'Period Scope Member', RebateProgramId = program.Id);
+        insert member;
+
+        RebateProgramMemberPayout memberPayout = new RebateProgramMemberPayout(
+            Name = 'Payout Period A',
+            MemberId = member.Id,
+            PeriodId = periodA.Id,
+            Status = 'Interim'
+        );
+        insert memberPayout;
+
+        Test.startTest();
+        List<RebateTraceTypes.TracePath> paths = RebateTraceController.traceFromRebateProgramMemberForPeriod(member.Id, periodB.Id);
+        Test.stopTest();
+
+        System.assertEquals(0, paths.size(), 'No payouts in period B');
+    }
+
+    @IsTest
     static void trace_memberWithoutPayouts_returnsMemberStep() {
         RebateProgram program = new RebateProgram(
             Name = 'Trace Test Program',

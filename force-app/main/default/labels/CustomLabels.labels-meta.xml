@@ -81,6 +81,110 @@
         <value>Open this on a Rebate Program Member record.</value>
     </labels>
     <labels>
+        <fullName>RebateTrace_Error_PeriodRequired</fullName>
+        <categories>Rebate Trace</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Validation: missing payout period for period-scoped trace</shortDescription>
+        <value>A rebate program payout period Id is required.</value>
+    </labels>
+    <labels>
+        <fullName>RebateTrace_Error_PeriodProgramMismatch</fullName>
+        <categories>Rebate Trace</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Validation: period not under selected program</shortDescription>
+        <value>The payout period does not belong to the selected rebate program.</value>
+    </labels>
+    <labels>
+        <fullName>RebateWorkbench_Title</fullName>
+        <categories>Rebate Trace</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Workbench card title</shortDescription>
+        <value>Rebate trace workbench</value>
+    </labels>
+    <labels>
+        <fullName>RebateWorkbench_Program</fullName>
+        <categories>Rebate Trace</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Program filter label</shortDescription>
+        <value>Active rebate program</value>
+    </labels>
+    <labels>
+        <fullName>RebateWorkbench_Period</fullName>
+        <categories>Rebate Trace</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Payout period filter label</shortDescription>
+        <value>Payout period</value>
+    </labels>
+    <labels>
+        <fullName>RebateWorkbench_Load</fullName>
+        <categories>Rebate Trace</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Load trace button</shortDescription>
+        <value>Load trace</value>
+    </labels>
+    <labels>
+        <fullName>RebateWorkbench_CreateAdjustments</fullName>
+        <categories>Rebate Trace</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Bulk create payout adjustments</shortDescription>
+        <value>Create payout adjustments</value>
+    </labels>
+    <labels>
+        <fullName>RebateWorkbench_SelectRows</fullName>
+        <categories>Rebate Trace</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Hint when no rows selected</shortDescription>
+        <value>Select one or more rows that include a member payout.</value>
+    </labels>
+    <labels>
+        <fullName>RebateWorkbench_ModalTitle</fullName>
+        <categories>Rebate Trace</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Adjustment modal title</shortDescription>
+        <value>New rebate payout adjustments</value>
+    </labels>
+    <labels>
+        <fullName>RebateWorkbench_AdjAmount</fullName>
+        <categories>Rebate Trace</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Adjustment amount field</shortDescription>
+        <value>Adjustment amount</value>
+    </labels>
+    <labels>
+        <fullName>RebateWorkbench_Comments</fullName>
+        <categories>Rebate Trace</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Comments field</shortDescription>
+        <value>Comments</value>
+    </labels>
+    <labels>
+        <fullName>RebateWorkbench_Status</fullName>
+        <categories>Rebate Trace</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Status field</shortDescription>
+        <value>Status</value>
+    </labels>
+    <labels>
+        <fullName>RebateWorkbench_SelectAll</fullName>
+        <categories>Rebate Trace</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Select all eligible checkbox</shortDescription>
+        <value>Select all eligible</value>
+    </labels>
+    <labels>
         <fullName>RebateTrace_Col_Row</fullName>
         <categories>Rebate Trace</categories>
         <language>en_US</language>
@@ -129,6 +233,14 @@
         <value>Member product aggregate</value>
     </labels>
     <labels>
+        <fullName>RebateTrace_Col_RebateAttributes</fullName>
+        <categories>Rebate Trace</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Column: Rebate_Attributes__c on member product aggregate</shortDescription>
+        <value>Rebate attributes</value>
+    </labels>
+    <labels>
         <fullName>RebateTrace_Col_TransactionJournal</fullName>
         <categories>Rebate Trace</categories>
         <language>en_US</language>
@@ -143,5 +255,29 @@
         <protected>false</protected>
         <shortDescription>Placeholder for empty table cell</shortDescription>
         <value>—</value>
+    </labels>
+    <labels>
+        <fullName>RebateTrace_Error_InvalidWorkbenchParams</fullName>
+        <categories>Rebate Trace</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Workbench: missing program or period</shortDescription>
+        <value>Select an active rebate program and a payout period.</value>
+    </labels>
+    <labels>
+        <fullName>RebateTrace_Error_AdjustmentNoCreate</fullName>
+        <categories>Rebate Trace</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>User cannot create rebate payout adjustments</shortDescription>
+        <value>You do not have permission to create rebate payout adjustments.</value>
+    </labels>
+    <labels>
+        <fullName>RebateTrace_Error_AdjustmentAmountRequired</fullName>
+        <categories>Rebate Trace</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Adjustment modal validation</shortDescription>
+        <value>Adjustment amount is required.</value>
     </labels>
 </CustomLabels>

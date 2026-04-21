@@ -1,0 +1,295 @@
+<template>
+    <lightning-card title={label.title} icon-name="standard:entitlement">
+        <div slot="actions">
+            <lightning-button
+                label={label.createAdjustments}
+                onclick={handleOpenAdjustmentModal}
+                disabled={isLoadingTrace}
+            ></lightning-button>
+        </div>
+        <div class="slds-p-horizontal_medium slds-p-bottom_medium">
+            <div class="slds-grid slds-wrap slds-gutters_small slds-m-bottom_small">
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                    <lightning-combobox
+                        name="program"
+                        label={label.program}
+                        value={selectedProgramId}
+                        options={programOptions}
+                        onchange={handleProgramChange}
+                        placeholder="Select program"
+                    ></lightning-combobox>
+                </div>
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                    <lightning-combobox
+                        name="period"
+                        label={label.period}
+                        value={selectedPeriodId}
+                        options={periodOptions}
+                        onchange={handlePeriodChange}
+                        disabled={periodDisabled}
+                        placeholder="Select payout period"
+                    ></lightning-combobox>
+                </div>
+            </div>
+            <div class="slds-m-bottom_small">
+                <lightning-button
+                    variant="brand"
+                    label={label.load}
+                    onclick={handleLoadTrace}
+                    disabled={loadDisabled}
+                ></lightning-button>
+                <lightning-input
+                    type="checkbox"
+                    class="slds-m-left_medium select-all-eligible"
+                    label={label.selectAllEligible}
+                    checked={allEligibleSelected}
+                    onchange={handleToggleSelectAll}
+                ></lightning-input>
+            </div>
+
+            <template if:true={isLoadingPrograms}>
+                <lightning-spinner alternative-text={label.loading} size="small"></lightning-spinner>
+            </template>
+
+            <template if:true={isLoadingTrace}>
+                <lightning-spinner alternative-text={label.loading} size="small"></lightning-spinner>
+                <p class="slds-text-body_small slds-m-top_x-small">{label.loading}</p>
+            </template>
+
+            <template if:true={error}>
+                <div class="slds-text-color_error slds-text-body_regular">
+                    {errorMessage}
+                </div>
+            </template>
+
+            <template if:true={showEmpty}>
+                <div class="slds-text-body_regular slds-text-color_weak">{label.empty}</div>
+            </template>
+
+            <template if:true={hasPayoutSections}>
+                <div class="trace-table-scroll">
+                    <table
+                        class="slds-table slds-table_cell-buffer slds-table_bordered slds-table_col-bordered trace-table"
+                    >
+                        <thead>
+                            <tr class="slds-line-height_reset">
+                                <th class="trace-col-check" scope="col">
+                                    <span class="slds-assistive-text">Select</span>
+                                </th>
+                                <th class="trace-col-num" scope="col">
+                                    <div class="slds-truncate" title={label.colRow}>{label.colRow}</div>
+                                </th>
+                                <th scope="col">
+                                    <div class="slds-truncate" title={label.colMember}>{label.colMember}</div>
+                                </th>
+                                <th scope="col">
+                                    <div class="slds-truncate" title={label.colMemberPayout}>{label.colMemberPayout}</div>
+                                </th>
+                                <th scope="col">
+                                    <div class="slds-truncate" title={label.colTypePayout}>{label.colTypePayout}</div>
+                                </th>
+                                <th scope="col">
+                                    <div class="slds-truncate" title={label.colPayoutSrc}>{label.colPayoutSrc}</div>
+                                </th>
+                                <th class="trace-col-amount" scope="col">
+                                    <div class="slds-truncate" title={label.calculatedRebate}>{label.calculatedRebate}</div>
+                                </th>
+                                <th scope="col">
+                                    <div class="slds-truncate" title={label.colAggregate}>{label.colAggregate}</div>
+                                </th>
+                                <th scope="col">
+                                    <div class="slds-truncate" title={label.colRebateAttributes}>{label.colRebateAttributes}</div>
+                                </th>
+                                <th scope="col">
+                                    <div class="slds-truncate" title={label.colTransactionJournal}>
+                                        {label.colTransactionJournal}
+                                    </div>
+                                </th>
+                                <th scope="col">
+                                    <div class="slds-truncate" title={label.opportunity}>{label.opportunity}</div>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template for:each={flatTableRows} for:item="block">
+                                <tr key={block.key} lwc:if={block.isSection} class="trace-section-row">
+                                    <td colspan="11" class="section-heading-cell">
+                                        <div class="slds-grid slds-grid_vertical-align-end">
+                                            <div class="slds-col slds-grow">
+                                                <span class="slds-text-title_caps slds-text-color_weak slds-m-right_x-small">
+                                                    {block.section.headingPrefix}
+                                                </span>
+                                                <template if:true={block.section.primaryUrl}>
+                                                    <lightning-formatted-url
+                                                        value={block.section.primaryUrl}
+                                                        label={block.section.primaryName}
+                                                        target="_blank"
+                                                    ></lightning-formatted-url>
+                                                </template>
+                                                <template if:false={block.section.primaryUrl}>
+                                                    <span class="slds-text-body_regular">{block.section.primaryName}</span>
+                                                </template>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr key={block.key} lwc:else class="slds-hint-parent">
+                                    <td class="trace-col-check">
+                                        <lightning-input
+                                            type="checkbox"
+                                            variant="label-hidden"
+                                            label="Select row"
+                                            data-rowkey={block.row.rowKey}
+                                            checked={block.row.selected}
+                                            disabled={block.row.checkboxDisabled}
+                                            onchange={handleToggleRow}
+                                        ></lightning-input>
+                                    </td>
+                                    <td class="trace-col-num">
+                                        <div class="slds-truncate">{block.row.rowNum}</div>
+                                    </td>
+                                    <td>
+                                        <template if:true={block.row.memberUrl}>
+                                            <lightning-formatted-url
+                                                value={block.row.memberUrl}
+                                                label={block.row.memberName}
+                                                target="_blank"
+                                            ></lightning-formatted-url>
+                                        </template>
+                                        <template if:false={block.row.memberUrl}>
+                                            <span>{block.row.memberName}</span>
+                                        </template>
+                                    </td>
+                                    <td>
+                                        <template if:true={block.row.memberPayoutUrl}>
+                                            <lightning-formatted-url
+                                                value={block.row.memberPayoutUrl}
+                                                label={block.row.memberPayoutName}
+                                                target="_blank"
+                                            ></lightning-formatted-url>
+                                        </template>
+                                        <template if:false={block.row.memberPayoutUrl}>
+                                            <span>{block.row.memberPayoutName}</span>
+                                        </template>
+                                    </td>
+                                    <td>
+                                        <template if:true={block.row.typePayoutUrl}>
+                                            <lightning-formatted-url
+                                                value={block.row.typePayoutUrl}
+                                                label={block.row.typePayoutName}
+                                                target="_blank"
+                                            ></lightning-formatted-url>
+                                        </template>
+                                        <template if:false={block.row.typePayoutUrl}>
+                                            <span>{block.row.typePayoutName}</span>
+                                        </template>
+                                    </td>
+                                    <td>
+                                        <template if:true={block.row.payoutSrcUrl}>
+                                            <lightning-formatted-url
+                                                value={block.row.payoutSrcUrl}
+                                                label={block.row.payoutSrcName}
+                                                target="_blank"
+                                            ></lightning-formatted-url>
+                                        </template>
+                                        <template if:false={block.row.payoutSrcUrl}>
+                                            <span>{block.row.payoutSrcName}</span>
+                                        </template>
+                                    </td>
+                                    <td class="trace-col-amount">
+                                        <span class="amount-cell">{block.row.rebateAmountDisplay}</span>
+                                    </td>
+                                    <td>
+                                        <template if:true={block.row.aggregateUrl}>
+                                            <lightning-formatted-url
+                                                value={block.row.aggregateUrl}
+                                                label={block.row.aggregateName}
+                                                target="_blank"
+                                            ></lightning-formatted-url>
+                                        </template>
+                                        <template if:false={block.row.aggregateUrl}>
+                                            <span>{block.row.aggregateName}</span>
+                                        </template>
+                                    </td>
+                                    <td class="trace-col-attributes">
+                                        <div class="rebate-attributes-cell" title={block.row.rebateAttributesDisplay}>
+                                            {block.row.rebateAttributesDisplay}
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <template if:true={block.row.transactionJournalUrl}>
+                                            <lightning-formatted-url
+                                                value={block.row.transactionJournalUrl}
+                                                label={block.row.transactionJournalName}
+                                                target="_blank"
+                                            ></lightning-formatted-url>
+                                        </template>
+                                        <template if:false={block.row.transactionJournalUrl}>
+                                            <span>{block.row.transactionJournalName}</span>
+                                        </template>
+                                    </td>
+                                    <td>
+                                        <template if:true={block.row.opportunityUrl}>
+                                            <lightning-formatted-url
+                                                value={block.row.opportunityUrl}
+                                                label={block.row.opportunityName}
+                                                target="_blank"
+                                            ></lightning-formatted-url>
+                                        </template>
+                                        <template if:false={block.row.opportunityUrl}>
+                                            <span>{block.row.opportunityName}</span>
+                                        </template>
+                                    </td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
+            </template>
+        </div>
+    </lightning-card>
+
+    <template if:true={showAdjustmentModal}>
+        <section role="dialog" tabindex="-1" class="slds-modal slds-fade-in-open">
+            <div class="slds-modal__container">
+                <header class="slds-modal__header">
+                    <h2 class="slds-modal__title slds-hyphenate">{label.modalTitle}</h2>
+                </header>
+                <div class="slds-modal__content slds-p-around_medium">
+                    <lightning-input
+                        type="number"
+                        formatter="currency"
+                        step="0.01"
+                        label={label.adjAmount}
+                        value={adjustmentAmount}
+                        onchange={handleAdjustmentAmount}
+                        required
+                    ></lightning-input>
+                    <lightning-textarea
+                        class="slds-m-top_small"
+                        label={label.comments}
+                        value={adjustmentComments}
+                        onchange={handleAdjustmentComments}
+                    ></lightning-textarea>
+                    <lightning-combobox
+                        class="slds-m-top_small"
+                        label={label.status}
+                        value={adjustmentStatus}
+                        options={statusOptions}
+                        onchange={handleAdjustmentStatus}
+                    ></lightning-combobox>
+                </div>
+                <footer class="slds-modal__footer">
+                    <lightning-button label="Cancel" onclick={handleCloseModal}></lightning-button>
+                    <lightning-button
+                        class="slds-m-left_x-small"
+                        variant="brand"
+                        label={label.createAdjustments}
+                        onclick={handleSubmitAdjustments}
+                    ></lightning-button>
+                </footer>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open"></div>
+    </template>
+</template>

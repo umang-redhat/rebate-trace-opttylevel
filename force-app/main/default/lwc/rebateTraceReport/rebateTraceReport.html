@@ -60,6 +60,9 @@
                                     <div class="slds-truncate" title={label.colAggregate}>{label.colAggregate}</div>
                                 </th>
                                 <th scope="col">
+                                    <div class="slds-truncate" title={label.colRebateAttributes}>{label.colRebateAttributes}</div>
+                                </th>
+                                <th scope="col">
                                     <div class="slds-truncate" title={label.colTransactionJournal}>
                                         {label.colTransactionJournal}
                                     </div>
@@ -72,7 +75,7 @@
                         <tbody>
                             <template for:each={flatTableRows} for:item="block">
                                 <tr key={block.key} lwc:if={block.isSection} class="trace-section-row">
-                                    <td colspan="9" class="section-heading-cell">
+                                    <td colspan="10" class="section-heading-cell">
                                         <div class="slds-grid slds-grid_vertical-align-end">
                                             <div class="slds-col slds-grow">
                                                 <span class="slds-text-title_caps slds-text-color_weak slds-m-right_x-small">
@@ -158,6 +161,11 @@
                                         <template if:false={block.row.aggregateUrl}>
                                             <span>{block.row.aggregateName}</span>
                                         </template>
+                                    </td>
+                                    <td class="trace-col-attributes">
+                                        <div class="rebate-attributes-cell" title={block.row.rebateAttributesDisplay}>
+                                            {block.row.rebateAttributesDisplay}
+                                        </div>
                                     </td>
                                     <td>
                                         <template if:true={block.row.transactionJournalUrl}>

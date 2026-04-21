@@ -12,7 +12,7 @@
 }
 
 .trace-table {
-    min-width: 72rem;
+    min-width: 80rem;
 }
 
 .trace-col-num {
@@ -26,4 +26,14 @@
 .amount-cell {
     font-weight: 600;
     color: #0176d3;
+}
+
+.trace-col-attributes {
+    max-width: 14rem;
+}
+
+.rebate-attributes-cell {
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-size: 0.8125rem;
 }
